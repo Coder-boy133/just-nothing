@@ -9,6 +9,7 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret || jwtSecret.length < 32) throw new Error('Set JWT_SECRET to a random value at least 32 characters long.');
+const dbSsl = process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
 
 const db = mysql.createPool({
   host: process.env.DB_HOST || process.env.MYSQLHOST || '127.0.0.1',
@@ -18,7 +19,8 @@ const db = mysql.createPool({
   database: process.env.DB_NAME || process.env.MYSQLDATABASE || 'campusfind',
   waitForConnections: true,
   connectionLimit: 10,
-  charset: 'utf8mb4'
+  charset: 'utf8mb4',
+  ssl: dbSsl
 });
 
 app.use(express.json({ limit: '3mb' }));
